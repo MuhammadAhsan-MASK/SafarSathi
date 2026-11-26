@@ -22,6 +22,7 @@ class BudgetAnalysisScreen extends StatefulWidget {
   final DateTime startDate;
   final DateTime endDate;
   final int travelers;
+  final int? rooms;
   final String? preferredTransportMode;
   final String? outboundTransportMode;
   final String? returnTransportMode;
@@ -34,6 +35,7 @@ class BudgetAnalysisScreen extends StatefulWidget {
     required this.startDate,
     required this.endDate,
     required this.travelers,
+    this.rooms,
     this.preferredTransportMode = 'any',
     this.outboundTransportMode,
     this.returnTransportMode,
@@ -371,7 +373,13 @@ class _BudgetAnalysisScreenState extends State<BudgetAnalysisScreen> {
     _dayCount = days > 0 ? days : 1;
     _nightsCount = _dayCount > 1 ? _dayCount - 1 : 0;
     final groupSize = widget.travelers > 0 ? widget.travelers : 1;
-    _roomsNeeded = (groupSize / 2).ceil();
+    final minRooms = (groupSize / 5.0).ceil();
+    final maxRooms = groupSize;
+    if (widget.rooms != null) {
+      _roomsNeeded = widget.rooms!.clamp(minRooms, maxRooms);
+    } else {
+      _roomsNeeded = ((groupSize / 2.0).ceil()).clamp(minRooms, maxRooms);
+    }
 
     _loadAllMatchedOptions();
   }
@@ -1981,6 +1989,9 @@ class _BudgetAnalysisScreenState extends State<BudgetAnalysisScreen> {
     );
     bool tempRoundTrip = _isRoundTripTransport;
     final groupSize = widget.travelers > 0 ? widget.travelers : 1;
+    final minRooms = (groupSize / 5.0).ceil();
+    final maxRooms = groupSize;
+    int tempRooms = _roomsNeeded.clamp(minRooms, maxRooms);
 
     showDialog(
       context: context,
@@ -2063,6 +2074,53 @@ class _BudgetAnalysisScreenState extends State<BudgetAnalysisScreen> {
                     ],
                   ),
                   const SizedBox(height: 12),
+                  if (_nightsCount > 0) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.hotel_outlined, size: 20, color: AppTheme.primaryPurple),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Rooms to Book', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600)),
+                                Text(
+                                  'Max 5 guests/room (Min $minRooms for $groupSize guest${groupSize > 1 ? 's' : ''})',
+                                  style: GoogleFonts.poppins(fontSize: 9.5, color: Colors.grey[600]),
+                                ),
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.remove_circle_outline, color: AppTheme.primaryPurple, size: 20),
+                            onPressed: tempRooms > minRooms
+                                ? () => setDlgState(() => tempRooms--)
+                                : null,
+                          ),
+                          Text(
+                            '$tempRooms',
+                            style: GoogleFonts.poppins(fontWeight: FontWeight.bold, fontSize: 13),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(Icons.add_circle_outline, color: AppTheme.primaryPurple, size: 20),
+                            onPressed: tempRooms < maxRooms
+                                ? () => setDlgState(() => tempRooms++)
+                                : null,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
                   TextField(
                     controller: stayCtrl,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -2167,6 +2225,9 @@ class _BudgetAnalysisScreenState extends State<BudgetAnalysisScreen> {
               TextButton(
                 onPressed: () {
                   setState(() {
+                    _roomsNeeded = (widget.rooms != null && widget.rooms! >= minRooms && widget.rooms! <= maxRooms)
+                        ? widget.rooms!
+                        : ((groupSize / 2.0).ceil()).clamp(minRooms, maxRooms);
                     _customTransportCost = null;
                     _customStayCost = null;
                     _loadAllMatchedOptions(preserveUserPicks: false);
@@ -2210,6 +2271,7 @@ class _BudgetAnalysisScreenState extends State<BudgetAnalysisScreen> {
                     return;
                   }
                   setState(() {
+                    _roomsNeeded = tempRooms;
                     _isRoundTripTransport = tempRoundTrip;
                     _customTransportCost = parsedT;
                     _customStayCost = parsedS;

@@ -16,9 +16,11 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
   final _destinationController = TextEditingController(text: 'Islamabad');
   final _budgetController = TextEditingController(text: '50000');
   final _travelersController = TextEditingController(text: '1');
+  final _roomsController = TextEditingController(text: '1');
   DateTime? _startDate;
   DateTime? _endDate;
   int _travelers = 1;
+  int _rooms = 1;
   String _outboundTransportMode = 'bus'; // 'bus', 'train', 'flight', 'any'
   String _returnTransportMode = 'bus';   // 'bus', 'train', 'flight', 'any'
   bool _syncReturnWithGoing = true;
@@ -31,6 +33,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     _destinationController.dispose();
     _budgetController.dispose();
     _travelersController.dispose();
+    _roomsController.dispose();
     super.dispose();
   }
 
@@ -202,6 +205,10 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                   _buildTravelersInput(),
                   const SizedBox(height: 20),
 
+                  // ── Rooms ─────────────────────────────────────────────────
+                  _buildRoomsInput(),
+                  const SizedBox(height: 20),
+
                   // ── Mode of Transport ─────────────────────────────────────
                   _buildTransportModeSelector(),
                   const SizedBox(height: 20),
@@ -258,6 +265,17 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                           _travelers = 1;
                           _travelersController.text = '1';
                         }
+
+                        // Sync rooms from controller
+                        final minRooms = (_travelers / 5.0).ceil();
+                        final maxRooms = _travelers;
+                        final parsedRooms = int.tryParse(_roomsController.text.replaceAll(RegExp(r'[^0-9]'), ''));
+                        if (parsedRooms != null) {
+                          _rooms = parsedRooms.clamp(minRooms, maxRooms);
+                        } else {
+                          _rooms = ((_travelers / 2.0).ceil()).clamp(minRooms, maxRooms);
+                        }
+                        _roomsController.text = _rooms.toString();
 
                         double parsedBudget = 0;
                         try {
@@ -391,6 +409,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                                 startDate: startDate,
                                 endDate: endDate,
                                 travelers: _travelers,
+                                rooms: _rooms,
                                 preferredTransportMode: _outboundTransportMode,
                                 outboundTransportMode: _outboundTransportMode,
                                 returnTransportMode: _returnTransportMode,
@@ -699,6 +718,17 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
     );
   }
 
+  void _clampRooms({bool setDefault = false}) {
+    final minR = (_travelers / 5.0).ceil();
+    final maxR = _travelers;
+    if (setDefault) {
+      _rooms = ((_travelers / 2.0).ceil()).clamp(minR, maxR);
+    } else {
+      _rooms = _rooms.clamp(minR, maxR);
+    }
+    _roomsController.text = _rooms.toString();
+  }
+
   Widget _buildTravelersInput() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -760,6 +790,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                         setState(() {
                           _travelers--;
                           _travelersController.text = _travelers.toString();
+                          _clampRooms();
                         });
                       }
                     : null,
@@ -788,6 +819,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                       } else {
                         _travelers = 1;
                       }
+                      _clampRooms();
                     });
                   },
                 ),
@@ -799,6 +831,7 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                   setState(() {
                     _travelers++;
                     _travelersController.text = _travelers.toString();
+                    _clampRooms();
                   });
                 },
               ),
@@ -835,6 +868,203 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
             setState(() {
               _travelers = count;
               _travelersController.text = count.toString();
+              _clampRooms(setDefault: true);
+            });
+          }
+        },
+        labelStyle: GoogleFonts.poppins(
+          fontSize: 11,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          color: isSelected ? Colors.white : Colors.grey.shade700,
+        ),
+        selectedColor: AppTheme.primaryPurple,
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: isSelected ? AppTheme.primaryPurple : Colors.grey.shade300,
+          ),
+        ),
+        showCheckmark: false,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      ),
+    );
+  }
+
+  Widget _buildRoomsInput() {
+    final minRooms = (_travelers / 5.0).ceil();
+    final maxRooms = _travelers;
+    final avgGuests = (_travelers / _rooms).toStringAsFixed(_travelers % _rooms == 0 ? 0 : 1);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                'Number of Rooms',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.grey[700],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFAF5FF),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFE9D5FF)),
+              ),
+              child: Text(
+                'Max 5 per room',
+                style: GoogleFonts.poppins(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primaryPurple,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.02),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'Decrease Rooms',
+                icon: const Icon(Icons.remove_circle_outline_rounded, color: AppTheme.primaryPurple),
+                onPressed: _rooms > minRooms
+                    ? () {
+                        setState(() {
+                          _rooms--;
+                          _roomsController.text = _rooms.toString();
+                        });
+                      }
+                    : null,
+              ),
+              Expanded(
+                child: TextField(
+                  controller: _roomsController,
+                  keyboardType: TextInputType.number,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF1E293B),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Rooms (Min $minRooms)',
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onChanged: (val) {
+                    final parsed = int.tryParse(val.replaceAll(RegExp(r'[^0-9]'), ''));
+                    setState(() {
+                      if (parsed != null) {
+                        _rooms = parsed.clamp(minRooms, maxRooms);
+                      } else {
+                        _rooms = minRooms;
+                      }
+                    });
+                  },
+                ),
+              ),
+              IconButton(
+                tooltip: 'Increase Rooms',
+                icon: const Icon(Icons.add_circle_outline_rounded, color: AppTheme.primaryPurple),
+                onPressed: _rooms < maxRooms
+                    ? () {
+                        setState(() {
+                          _rooms++;
+                          _roomsController.text = _rooms.toString();
+                        });
+                      }
+                    : null,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                '$_rooms room${_rooms > 1 ? 's' : ''} for $_travelers member${_travelers > 1 ? 's' : ''} (~$avgGuests/room)',
+                style: GoogleFonts.poppins(fontSize: 11, color: Colors.grey[600]),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (minRooms > 1)
+              Text(
+                'Min $minRooms rooms required',
+                style: GoogleFonts.poppins(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                  color: _rooms == minRooms ? Colors.orange.shade800 : Colors.grey[600],
+                ),
+              ),
+          ],
+        ),
+        if (maxRooms > 1) ...[
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                if (minRooms <= 1 && maxRooms >= 1)
+                  _buildRoomChip(1, '1 Room'),
+                if (minRooms <= 2 && maxRooms >= 2)
+                  _buildRoomChip(2, '2 Rooms'),
+                if (minRooms <= 3 && maxRooms >= 3)
+                  _buildRoomChip(3, '3 Rooms'),
+                if (minRooms <= 4 && maxRooms >= 4)
+                  _buildRoomChip(4, '4 Rooms'),
+                if (minRooms <= 5 && maxRooms >= 5)
+                  _buildRoomChip(5, '5 Rooms'),
+                if (maxRooms > 5 && maxRooms != _rooms && !([1, 2, 3, 4, 5].contains(maxRooms)))
+                  _buildRoomChip(maxRooms, '$maxRooms (1 each)'),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildRoomChip(int count, String label) {
+    final isSelected = _rooms == count;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: isSelected,
+        onSelected: (selected) {
+          if (selected) {
+            setState(() {
+              _rooms = count;
+              _roomsController.text = count.toString();
             });
           }
         },
