@@ -74,22 +74,39 @@ class _ChatbotScreenState extends State<ChatbotScreen>
     // Add to history for Gemini
     _history.add({'role': 'user', 'text': text.trim()});
 
-    final response = await GeminiService.sendMessage(_history);
+    try {
+      final response = await GeminiService.sendMessage(_history);
 
-    final botMsg = ChatMessage(
-      text: response,
-      isUser: false,
-      time: DateTime.now(),
-    );
+      final botMsg = ChatMessage(
+        text: response,
+        isUser: false,
+        time: DateTime.now(),
+      );
 
-    _history.add({'role': 'model', 'text': response});
+      _history.add({'role': 'model', 'text': response});
 
-    if (mounted) {
-      setState(() {
-        _messages.add(botMsg);
-        _isLoading = false;
-      });
-      _scrollToBottom();
+      if (mounted) {
+        setState(() {
+          _messages.add(botMsg);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _messages.add(ChatMessage(
+            text: 'I\'m having trouble connecting right now. Please try again!',
+            isUser: false,
+            time: DateTime.now(),
+          ));
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        _scrollToBottom();
+      }
     }
   }
 

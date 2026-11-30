@@ -9,16 +9,17 @@ class GeminiService {
   static const String _apiKey = AppSecrets.geminiApiKey;
 
   static const List<String> _models = [
-    'gemini-3.5-flash-lite',
-    'gemini-flash-lite-latest',
-    'gemini-3.1-flash-lite',
-    'gemini-3-flash-preview',
-    'gemini-3.8-flash',
-    'gemini-3.5-flash',
+    'gemini-2.0-flash',
+    'gemini-1.5-flash',
+    'gemini-1.5-pro',
   ];
 
   static Future<http.Response> _postGenerateContent(
       Map<String, dynamic> body) async {
+    if (_apiKey.isEmpty || !_apiKey.startsWith('AIzaSy')) {
+      return http.Response('{"error": "Unauthorized or invalid key format"}', 401);
+    }
+
     http.Response? lastResponse;
     for (final model in _models) {
       final uri = Uri.parse(
@@ -30,13 +31,17 @@ class GeminiService {
               headers: {'Content-Type': 'application/json'},
               body: jsonEncode(body),
             )
-            .timeout(const Duration(seconds: 10));
+            .timeout(const Duration(seconds: 5));
         if (res.statusCode == 200) {
           return res;
         }
         lastResponse = res;
         debugPrint('Gemini model $model returned ${res.statusCode}');
-        // Try next available candidate model on any non-200 code
+        // If authentication error or client format error, fail fast without trying other models
+        if (res.statusCode == 400 || res.statusCode == 401 || res.statusCode == 403) {
+          debugPrint('Gemini auth/client error ${res.statusCode}: falling back gracefully.');
+          break;
+        }
         continue;
       } catch (e) {
         debugPrint('Gemini model $model request error: $e');
@@ -88,8 +93,10 @@ If asked something outside travel/Pakistan, politely redirect to travel topics.
   static Future<String> sendMessage(List<Map<String, String>> history) async {
     final lastUserText = history.isNotEmpty ? (history.last['text'] ?? '') : '';
 
-    if (_apiKey == 'YOUR_GEMINI_API_KEY' || _apiKey.trim().isEmpty) {
-      await Future.delayed(const Duration(milliseconds: 400));
+    if (_apiKey == 'YOUR_GEMINI_API_KEY' ||
+        _apiKey.trim().isEmpty ||
+        !_apiKey.startsWith('AIzaSy')) {
+      await Future.delayed(const Duration(milliseconds: 300));
       return _mockResponse(lastUserText);
     }
 
