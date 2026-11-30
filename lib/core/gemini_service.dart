@@ -157,6 +157,14 @@ If asked something outside travel/Pakistan, politely redirect to travel topics.
     required String vibe,
     required String duration,
   }) async {
+    if (_apiKey == 'YOUR_GEMINI_API_KEY' ||
+        _apiKey.trim().isEmpty ||
+        !_apiKey.startsWith('AIzaSy')) {
+      final fallbacks = _getSurpriseMeFallbacks(vibe: vibe, budget: budget);
+      fallbacks.shuffle();
+      return fallbacks.first;
+    }
+
     final currentEvents = CulturalCalendar.getCurrentMonthEvents();
     final prompt = '''
 You are a Pakistan travel expert. A traveler has the following preferences:
@@ -212,7 +220,16 @@ Suggest ONE perfect Pakistan destination for them. Reply ONLY in this exact JSON
     }
 
     // Diverse, highly curated regional fallbacks if API is offline or quota exceeded
-    final fallbacks = [
+    final fallbacks = _getSurpriseMeFallbacks(vibe: vibe, budget: budget);
+    fallbacks.shuffle();
+    return fallbacks.first;
+  }
+
+  static List<Map<String, String>> _getSurpriseMeFallbacks({
+    required String vibe,
+    required double budget,
+  }) {
+    return [
       {
         'destination': 'Gorakh Hill Station',
         'tagline': 'The Murree of Sindh with freezing night breezes!',
@@ -291,9 +308,6 @@ Suggest ONE perfect Pakistan destination for them. Reply ONLY in this exact JSON
         'tip': 'Bargain for authentic handmade Swati shawls in Mingora bazaar.',
       },
     ];
-
-    fallbacks.shuffle();
-    return fallbacks.first;
   }
 
   /// AI-powered Smart Packing Assistant checklist generator.
@@ -304,6 +318,11 @@ Suggest ONE perfect Pakistan destination for them. Reply ONLY in this exact JSON
     required String duration,
     required String weatherConditions,
   }) async {
+    if (_apiKey == 'YOUR_GEMINI_API_KEY' ||
+        _apiKey.trim().isEmpty ||
+        !_apiKey.startsWith('AIzaSy')) {
+      throw Exception('Gemini API key unconfigured, using curated database');
+    }
     final prompt = '''
 You are a Smart Packing Assistant for Pakistan travel. A traveler is packing for a trip with these details:
 - Destination: $destination

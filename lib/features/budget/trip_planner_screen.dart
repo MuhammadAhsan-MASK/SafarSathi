@@ -223,10 +223,6 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
                   ),
                   const SizedBox(height: 30),
 
-                  // ── Preview ───────────────────────────────────────────────
-                  _buildBudgetBreakdownPreview(),
-                  const SizedBox(height: 40),
-
                   // ── Continue Button ───────────────────────────────────────
                   SizedBox(
                     width: double.infinity,
@@ -1084,38 +1080,6 @@ class _TripPlannerScreenState extends State<TripPlannerScreen> {
         showCheckmark: false,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       ),
-    );
-  }
-
-  Widget _buildBudgetBreakdownPreview() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Budget Breakdown Preview', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.grey[700])),
-        const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Expanded(child: _buildBreakdownItem('Accommodation', '40%', Colors.blue)),
-            Expanded(child: _buildBreakdownItem('Food & Dining', '25%', Colors.orange)),
-            Expanded(child: _buildBreakdownItem('Transportation', '20%', Colors.green)),
-            Expanded(child: _buildBreakdownItem('Activities', '15%', Colors.purple)),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBreakdownItem(String label, String percent, Color color) {
-    return Column(
-      children: [
-        Text(percent, style: TextStyle(color: color, fontWeight: FontWeight.bold, fontSize: 16)),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: Colors.grey),
-          textAlign: TextAlign.center,
-        ),
-      ],
     );
   }
 
