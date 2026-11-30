@@ -535,12 +535,76 @@ Reply ONLY in exact JSON format (an array of categories), no markdown blocks, no
           'Use SastaSafar\'s Dining section to find top-rated spots near you!';
     }
 
+    if (q.contains('fairy') || q.contains('meadows') || q.contains('nanga parbat')) {
+      return '🏔️ **Fairy Meadows & Nanga Parbat Base Camp:**\n\n'
+          '• **Trek Level:** Moderate to Adventurous (3–4 hours hike from Tattu village)\n'
+          '• **Jeep Ride:** Raikhot Bridge to Tattu (~PKR 8,500–12,000 round trip, standard local union rate)\n'
+          '• **Stay:** Wooden cottages or tent camping overlooking Nanga Parbat (PKR 3,000–8,000/night)\n'
+          '• **Best time:** June to September\n'
+          '• **Tip:** Hire a local horse/porter if carrying heavy backpacks.';
+    }
+    if (q.contains('kumrat') || q.contains('katora')) {
+      return '🌲 **Kumrat Valley & Katora Lake:**\n\n'
+          '• **Route:** Upper Dir -> Thal -> Kumrat Valley via 4x4 Jeep\n'
+          '• **Budget:** PKR 14,000–22,000 per person (3–4 days)\n'
+          '• **Highlights:** Katora Lake alpine trek, Do Kala Chashma waterfall, deodar pine forest camping\n'
+          '• **Best time:** May to September\n'
+          '• **Tip:** Standard sedans cannot reach beyond Thal bazaar; transfer to a local 4x4 jeep.';
+    }
+    if (q.contains('chitral') || q.contains('kalash') || q.contains('shandur')) {
+      return '🏔️ **Chitral & Kalash Valleys:**\n\n'
+          '• **Route:** Via Lowari Tunnel (now open year-round for all vehicles)\n'
+          '• **Culture:** Bumburet, Rumbur, and Birir valleys with unique Kalash heritage & festivals (Chilam Joshi in May)\n'
+          '• **Budget:** PKR 18,000–30,000 per person (4–5 days)\n'
+          '• **Must-see:** Chitral Fort, Shahi Mosque, Shandur Polo Ground (highest in the world).';
+    }
+    if (q.contains('gwadar') || q.contains('ormara') || q.contains('makran') || q.contains('pasni') || q.contains('kund malir')) {
+      return '🌊 **Makran Coastal Highway & Gwadar:**\n\n'
+          '• **Scenic Route:** Karachi -> Hub -> Kund Malir -> Ormara -> Pasni -> Gwadar (N-10)\n'
+          '• **Highlights:** Princess of Hope, Sphinx of Balochistan, Hammerhead rock, Marine Drive Gwadar\n'
+          '• **Budget:** PKR 15,000–25,000 per person (2–3 days)\n'
+          '• **Best season:** October to March (mild breezy coastal winter).';
+    }
+    if (q.contains('peshawar') || q.contains('qissa khwani') || q.contains('kpk')) {
+      return '🏺 **Peshawar — City of Flowers:**\n\n'
+          '• **Must-see:** Qissa Khwani Bazaar, Sethi House, Bala Hissar Fort view, Mahabat Khan Mosque\n'
+          '• **Food:** Famous Taru Jabba Chapli Kababs, Namak Mandi Shinwari Tikka & Karahi, Peshawari Qahwa with cardamom\n'
+          '• **Budget:** PKR 3,500–6,000/day.';
+    }
+    if (q.contains('family') || q.contains('kid') || q.contains('children') || q.contains('parents')) {
+      return '👨‍👩‍👧‍👦 **Family-Friendly Destinations in Pakistan:**\n\n'
+          '• **Top Picks for Families:** Hunza Valley (paved KKH road, safe luxury hotels), Islamabad & Murree/Galiyat, Swat Valley (accessible via M-16 motorway)\n'
+          '• **Avoid with Toddlers/Elderly:** Extreme rough jeep tracks like Babusar off-road or Fairy Meadows hike\n'
+          '• **Stays:** Opt for family suites at standard hotels with 24/7 heating/generator\n'
+          '• **Medical:** Always carry basic family motion-sickness & altitude remedies.';
+    }
+    if (q.contains('couple') || q.contains('honeymoon')) {
+      return '💍 **Honeymoon & Couple Getaways:**\n\n'
+          '• **Top Romantic Spots:** Hunza Valley (Karimabad & Attabad Lake luxury glamping pods), Shogran (Siri Paye Meadows), Neelum Valley riverside cabins\n'
+          '• **Luxury Stays:** Serena Altit Fort, Luxus Hunza Attabad, PC Bhurban, Pearl Continental Malam Jabba\n'
+          '• **Best Seasons:** April–May (Cherry Blossom) or September–October (Autumn golden foliage).';
+    }
+    if (q.contains('pack') || q.contains('cloth') || q.contains('jacket') || q.contains('shoe')) {
+      return '🎒 **Essential Pakistan Travel Packing Advice:**\n\n'
+          '• **Northern Areas:** Layered thermal wear, fleece jacket, windbreaker/rain jacket, sturdy trekking shoes with grip\n'
+          '• **Electronics:** High-capacity power bank (20,000mAh), offline maps downloaded, universal car charger\n'
+          '• **Documents:** Original CNIC (mandatory at highway checkposts), photocopies of IDs, cash (ATMs are rare past Gilgit/Abbottabad)\n'
+          '• **Use SastaSafar\'s Smart Packing tab** for an automated checklist matched to your destination!';
+    }
+    if (q.contains('itinerary') || q.contains('plan') || q.contains('day') || q.contains('days')) {
+      return '📅 **Quick Trip Itinerary Planning:**\n\n'
+          '• **3 Days:** Islamabad -> Murree / Nathia Gali OR Swat Valley (Malam Jabba & Kalam)\n'
+          '• **5 Days:** Hunza Valley via KKH (Gilgit -> Karimabad -> Attabad Lake -> Khunjerab Pass)\n'
+          '• **7 Days:** Skardu & Deosai Plains (Shangrila -> Upper Kachura -> Katpana Desert -> Deosai)\n\n'
+          'Tip: Use SastaSafar\'s **Trip Planner** tab to generate exact hotel and transport budget breakdowns!';
+    }
+
     return '🇵🇰 I\'m SafarBot, your Pakistan travel assistant!\n\n'
-        'I can help you explore places like **Hunza, Skardu, Lahore, Swat, Murree, and Neelum Valley**.\n\n'
-        'Try asking me:\n'
-        '• "Best places to visit in Pakistan"\n'
-        '• "Budget trip to Hunza"\n'
-        '• "What should I eat in Lahore?"\n'
-        '• "Best travel season"';
+        'I can help answer questions about:\n'
+        '• 🏔️ Destinations: Hunza, Skardu, Swat, Kumrat, Fairy Meadows, Neelum\n'
+        '• 💰 Budgets & Transport: Flights vs Buses vs Trains\n'
+        '• 👨‍👩‍👧‍👦 Travel advice for families, couples, and solo travelers\n'
+        '• 🍽️ Local dining and cultural specialties\n\n'
+        '_Note: SafarBot is currently using offline travel knowledge. To enable full dynamic conversational AI for any question, add your free Google Gemini API key to `app_secrets.dart`._';
   }
 }
